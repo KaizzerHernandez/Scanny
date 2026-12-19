@@ -78,7 +78,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
 
       final controller = CameraController(
         backCamera,
-        ResolutionPreset.medium,
+        ResolutionPreset.high,
         enableAudio: false,
       );
 
@@ -253,7 +253,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
               ),
               const SizedBox(height: 16),
               Container(
-                height: 240,
+                height: 320,
                 decoration: BoxDecoration(
                   color: Colors.black87,
                   borderRadius: BorderRadius.circular(16),
@@ -263,7 +263,33 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                     ? Stack(
                         fit: StackFit.expand,
                         children: [
-                          CameraPreview(_cameraController!),
+                          ClipRect(
+                            child: FittedBox(
+                              fit: BoxFit.cover,
+                              child: SizedBox(
+                                width: _cameraController!
+                                        .value.previewSize?.height ??
+                                    720,
+                                height: _cameraController!
+                                        .value.previewSize?.width ??
+                                    1280,
+                                child: CameraPreview(_cameraController!),
+                              ),
+                            ),
+                          ),
+                          Center(
+                            child: Container(
+                              width: 260,
+                              height: 90,
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color: Colors.white70,
+                                  width: 2,
+                                ),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
                           Positioned(
                             bottom: 12,
                             left: 16,

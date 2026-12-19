@@ -69,34 +69,60 @@ class AttendanceService {
         .toList();
   }
 
-  Stream<List<AttendanceModel>> watchStudentAttendance(String profileId) {
-    return _client
-        .from('attendance')
-        .stream(primaryKey: ['id'])
-        .eq('student_profile_id', profileId)
-        .order('recorded_at', ascending: false)
-        .asyncMap((_) => fetchStudentAttendance(profileId));
+  Stream<List<AttendanceModel>> watchStudentAttendance(String profileId) async* {
+    yield await fetchStudentAttendance(profileId);
+    try {
+      await for (final _ in _client
+          .from('attendance')
+          .stream(primaryKey: ['id'])
+          .eq('student_profile_id', profileId)) {
+        yield await fetchStudentAttendance(profileId);
+      }
+    } catch (_) {}
   }
 
   Future<List<AttendanceModel>> fetchEventAttendance(String eventId) async {
     final rows = await _client
         .from('attendance')
-        .select('*, students(full_name, course, year_level)')
+        .select()
         .eq('event_id', eventId)
         .order('recorded_at', ascending: false);
 
-    return (rows as List)
-        .map((e) => AttendanceModel.fromMap(e as Map<String, dynamic>))
+    final records = (rows as List).cast<Map<String, dynamic>>();
+    if (records.isEmpty) return [];
+
+    final profileIds = records
+        .map((r) => r['student_profile_id'] as String)
+        .toSet()
         .toList();
+
+    final studentsRows = await _client
+        .from('students')
+        .select('id, full_name, course, year_level')
+        .inFilter('id', profileIds);
+
+    final studentMap = <String, Map<String, dynamic>>{};
+    for (final s in (studentsRows as List).cast<Map<String, dynamic>>()) {
+      studentMap[s['id'] as String] = s;
+    }
+
+    return records.map((r) {
+      final merged = Map<String, dynamic>.from(r);
+      merged['students'] = studentMap[r['student_profile_id']];
+      return AttendanceModel.fromMap(merged);
+    }).toList();
   }
 
-  Stream<List<AttendanceModel>> watchEventAttendance(String eventId) {
-    return _client
-        .from('attendance')
-        .stream(primaryKey: ['id'])
-        .eq('event_id', eventId)
-        .order('recorded_at', ascending: false)
-        .asyncMap((_) => fetchEventAttendance(eventId));
+  Stream<List<AttendanceModel>> watchEventAttendance(String eventId) async* {
+    yield await fetchEventAttendance(eventId);
+    try {
+      await for (final _ in _client
+          .from('attendance')
+          .stream(primaryKey: ['id'])
+          .eq('event_id', eventId)) {
+        yield await fetchEventAttendance(eventId);
+      }
+    } catch (_) {}
   }
 
   Future<String> exportAttendanceCsv({

@@ -3,6 +3,7 @@
   DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
   DROP FUNCTION IF EXISTS public.handle_new_user() CASCADE;
   DROP FUNCTION IF EXISTS public.record_attendance(UUID, TEXT) CASCADE;
+DROP FUNCTION IF EXISTS public.record_attendance(BIGINT, TEXT) CASCADE;
   DROP FUNCTION IF EXISTS public.review_officer_request(UUID, TEXT) CASCADE;
   DROP FUNCTION IF EXISTS public.revoke_officer_access(UUID) CASCADE;
   DROP FUNCTION IF EXISTS public.is_student_id_available(TEXT) CASCADE;

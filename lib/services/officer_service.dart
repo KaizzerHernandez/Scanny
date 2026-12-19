@@ -17,13 +17,17 @@ class OfficerService {
         .toList();
   }
 
-  Stream<List<OfficerRequest>> watchMyRequests(String profileId) {
-    return _client
-        .from('officer_requests')
-        .stream(primaryKey: ['id'])
-        .eq('student_profile_id', profileId)
-        .order('created_at', ascending: false)
-        .map((rows) => rows.map(OfficerRequest.fromMap).toList());
+  Stream<List<OfficerRequest>> watchMyRequests(String profileId) async* {
+    yield await fetchMyRequests(profileId);
+    try {
+      await for (final rows in _client
+          .from('officer_requests')
+          .stream(primaryKey: ['id'])
+          .eq('student_profile_id', profileId)
+          .order('created_at', ascending: false)) {
+        yield rows.map(OfficerRequest.fromMap).toList();
+      }
+    } catch (_) {}
   }
 
   Future<void> submitRequest({
@@ -72,12 +76,16 @@ class OfficerService {
     }).toList();
   }
 
-  Stream<List<OfficerRequest>> watchAllRequests() {
-    return _client
-        .from('officer_requests')
-        .stream(primaryKey: ['id'])
-        .order('created_at', ascending: false)
-        .asyncMap((_) => fetchAllRequests());
+  Stream<List<OfficerRequest>> watchAllRequests() async* {
+    yield await fetchAllRequests();
+    try {
+      await for (final _ in _client
+          .from('officer_requests')
+          .stream(primaryKey: ['id'])
+          .order('created_at', ascending: false)) {
+        yield await fetchAllRequests();
+      }
+    } catch (_) {}
   }
 
   Future<void> reviewRequest({
@@ -119,12 +127,16 @@ class OfficerService {
         .toList();
   }
 
-  Stream<List<AppUser>> watchOfficers() {
-    return _client
-        .from('profiles')
-        .stream(primaryKey: ['id'])
-        .eq('role', 'officer')
-        .asyncMap((_) => fetchOfficers());
+  Stream<List<AppUser>> watchOfficers() async* {
+    yield await fetchOfficers();
+    try {
+      await for (final _ in _client
+          .from('profiles')
+          .stream(primaryKey: ['id'])
+          .eq('role', 'officer')) {
+        yield await fetchOfficers();
+      }
+    } catch (_) {}
   }
 
   Future<void> revokeOfficerAccess(String profileId) async {

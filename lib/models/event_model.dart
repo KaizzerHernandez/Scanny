@@ -62,8 +62,11 @@ class EventModel {
 
   EventTimeStatus get timeStatus {
     final now = DateTime.now();
+    if (isAttendanceOpen) return EventTimeStatus.ongoing;
+    if (now.isAfter(endTime) && now.isAfter(attendanceCloseTime)) {
+      return EventTimeStatus.past;
+    }
     if (now.isBefore(startTime)) return EventTimeStatus.upcoming;
-    if (now.isAfter(endTime)) return EventTimeStatus.past;
     return EventTimeStatus.ongoing;
   }
 

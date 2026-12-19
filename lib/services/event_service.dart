@@ -5,12 +5,16 @@ import '../supabase_config.dart';
 class EventService {
   final SupabaseClient _client = SupabaseConfig.client;
 
-  Stream<List<EventModel>> watchEvents() {
-    return _client
-        .from('events')
-        .stream(primaryKey: ['id'])
-        .order('start_time', ascending: true)
-        .map((rows) => rows.map(EventModel.fromMap).toList());
+  Stream<List<EventModel>> watchEvents() async* {
+    yield await fetchEvents();
+    try {
+      await for (final rows in _client
+          .from('events')
+          .stream(primaryKey: ['id'])
+          .order('start_time', ascending: true)) {
+        yield rows.map(EventModel.fromMap).toList();
+      }
+    } catch (_) {}
   }
 
   Future<List<EventModel>> fetchEvents() async {

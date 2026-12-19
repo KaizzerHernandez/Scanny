@@ -156,8 +156,9 @@ class _AttendanceRecordsScreenState extends State<AttendanceRecordsScreen> {
                       );
                     }
                     if (attSnapshot.hasError) {
-                      return const AppErrorWidget(
-                        message: 'Failed to load attendance records.',
+                      return AppErrorWidget(
+                        message:
+                            'Failed to load attendance records: ${attSnapshot.error}',
                       );
                     }
 

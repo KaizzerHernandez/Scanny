@@ -1,30 +1,37 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:scanny/main.dart';
+import 'package:scanny/utils/validators.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('Validators.validateStudentId', () {
+    test('accepts valid student ID format', () {
+      expect(Validators.validateStudentId('2024-00000-LQ-0'), isNull);
+      expect(Validators.validateStudentId('2023-12345-lq-9'), isNull);
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    test('rejects invalid student ID formats', () {
+      expect(
+        Validators.validateStudentId('2024-0000-LQ-0'),
+        'Invalid Student ID format. Use 2024-00000-LQ-0.',
+      );
+      expect(
+        Validators.validateStudentId('2024-00000-XX-0'),
+        'Invalid Student ID format. Use 2024-00000-LQ-0.',
+      );
+      expect(Validators.validateStudentId(''), 'Student ID is required.');
+    });
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  group('Validators.extractStudentIdFromText', () {
+    test('extracts student ID from noisy OCR text', () {
+      const sample = 'PUP LOPEZ\nSTUDENT NO: 2024-01234-lq-5\nBSIT 2-1';
+      expect(
+        Validators.extractStudentIdFromText(sample),
+        '2024-01234-LQ-5',
+      );
+    });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    test('returns null when no valid ID is present', () {
+      expect(Validators.extractStudentIdFromText('No ID here'), isNull);
+    });
   });
 }

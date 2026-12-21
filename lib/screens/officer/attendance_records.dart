@@ -253,7 +253,7 @@ class _AttendanceRecordsScreenState extends State<AttendanceRecordsScreen> {
                                           ),
                                         ),
                                         subtitle: Text(
-                                          '${record.studentId}\n${timeFmt.format(record.recordedAt)}',
+                                          '${record.studentId}\nIn: ${timeFmt.format(record.recordedAt)}${record.timeOutAt != null ? '\nOut: ${timeFmt.format(record.timeOutAt!)}' : ''}',
                                         ),
                                         isThreeLine: true,
                                       ),

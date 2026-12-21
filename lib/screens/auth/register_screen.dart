@@ -15,17 +15,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
   final _studentIdController = TextEditingController();
   final _fullNameController = TextEditingController();
-  final _courseController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   final _authService = AuthService();
 
+  String _selectedCourse = 'BSIT';
   String _selectedYearLevel = '1st Year';
   bool _isLoading = false;
   bool _obscurePassword = true;
   String? _errorMessage;
 
+  static const _courses = ['BSIT', 'DIT'];
   static const _yearLevels = [
     '1st Year',
     '2nd Year',
@@ -38,7 +39,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void dispose() {
     _studentIdController.dispose();
     _fullNameController.dispose();
-    _courseController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
@@ -61,7 +61,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       final response = await _authService.register(
         studentId: _studentIdController.text,
         fullName: _fullNameController.text,
-        course: _courseController.text,
+        course: _selectedCourse,
         yearLevel: _selectedYearLevel,
         email: _emailController.text,
         password: _passwordController.text,
@@ -182,17 +182,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               Validators.validateRequired(v, 'Full name'),
                         ),
                         const SizedBox(height: 14),
-                        TextFormField(
-                          controller: _courseController,
-                          textCapitalization: TextCapitalization.characters,
+                        DropdownButtonFormField<String>(
+                          initialValue: _selectedCourse,
                           decoration: const InputDecoration(
                             labelText: 'Course / Program',
-                            hintText: 'e.g. BSIT',
                             prefixIcon: Icon(Icons.school_outlined),
                             border: OutlineInputBorder(),
                           ),
-                          validator: (v) =>
-                              Validators.validateRequired(v, 'Course/program'),
+                          items: _courses
+                              .map(
+                                (c) => DropdownMenuItem(
+                                  value: c,
+                                  child: Text(c),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (value) {
+                            if (value != null) {
+                              setState(() => _selectedCourse = value);
+                            }
+                          },
                         ),
                         const SizedBox(height: 14),
                         DropdownButtonFormField<String>(

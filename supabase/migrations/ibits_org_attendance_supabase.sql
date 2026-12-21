@@ -3,7 +3,8 @@
   DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
   DROP FUNCTION IF EXISTS public.handle_new_user() CASCADE;
   DROP FUNCTION IF EXISTS public.record_attendance(UUID, TEXT) CASCADE;
-DROP FUNCTION IF EXISTS public.record_attendance(BIGINT, TEXT) CASCADE;
+  DROP FUNCTION IF EXISTS public.record_attendance(UUID, TEXT, TEXT) CASCADE;
+  DROP FUNCTION IF EXISTS public.record_attendance(BIGINT, TEXT) CASCADE;
   DROP FUNCTION IF EXISTS public.review_officer_request(UUID, TEXT) CASCADE;
   DROP FUNCTION IF EXISTS public.revoke_officer_access(UUID) CASCADE;
   DROP FUNCTION IF EXISTS public.is_student_id_available(TEXT) CASCADE;
@@ -75,6 +76,7 @@ DROP FUNCTION IF EXISTS public.record_attendance(BIGINT, TEXT) CASCADE;
     recorded_by UUID NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
     status TEXT NOT NULL DEFAULT 'present' CHECK (status IN ('present')),
     recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    time_out_at TIMESTAMPTZ,
     UNIQUE (event_id, student_profile_id)
   );
 
@@ -193,7 +195,8 @@ DROP FUNCTION IF EXISTS public.record_attendance(BIGINT, TEXT) CASCADE;
 
   CREATE OR REPLACE FUNCTION public.record_attendance(
     p_event_id UUID,
-    p_student_id TEXT
+    p_student_id TEXT,
+    p_action TEXT DEFAULT 'time_in'
   )
   RETURNS JSONB
   LANGUAGE plpgsql
@@ -204,7 +207,9 @@ DROP FUNCTION IF EXISTS public.record_attendance(BIGINT, TEXT) CASCADE;
     v_caller_id UUID;
     v_event RECORD;
     v_student RECORD;
+    v_existing RECORD;
     v_normalized_id TEXT;
+    v_action TEXT;
   BEGIN
     v_caller_id := auth.uid();
     IF v_caller_id IS NULL OR NOT public.is_officer_or_admin() THEN
@@ -212,6 +217,15 @@ DROP FUNCTION IF EXISTS public.record_attendance(BIGINT, TEXT) CASCADE;
         'success', false,
         'code', 'UNAUTHORIZED',
         'message', 'Only approved officers or admins can record attendance.'
+      );
+    END IF;
+
+    v_action := LOWER(TRIM(COALESCE(p_action, 'time_in')));
+    IF v_action NOT IN ('time_in', 'time_out') THEN
+      RETURN jsonb_build_object(
+        'success', false,
+        'code', 'INVALID_ACTION',
+        'message', 'Invalid attendance action.'
       );
     END IF;
 
@@ -250,10 +264,45 @@ DROP FUNCTION IF EXISTS public.record_attendance(BIGINT, TEXT) CASCADE;
       );
     END IF;
 
-    IF EXISTS (
-      SELECT 1 FROM public.attendance
-      WHERE event_id = p_event_id AND student_profile_id = v_student.id
-    ) THEN
+    SELECT * INTO v_existing
+    FROM public.attendance
+    WHERE event_id = p_event_id AND student_profile_id = v_student.id;
+
+    IF v_action = 'time_out' THEN
+      IF NOT FOUND THEN
+        RETURN jsonb_build_object(
+          'success', false,
+          'code', 'NOT_TIMED_IN',
+          'message', 'This student has not timed in yet.',
+          'student_name', v_student.full_name,
+          'student_id', v_student.student_id
+        );
+      END IF;
+
+      IF v_existing.time_out_at IS NOT NULL THEN
+        RETURN jsonb_build_object(
+          'success', false,
+          'code', 'ALREADY_TIMED_OUT',
+          'message', 'This student has already timed out.',
+          'student_name', v_student.full_name,
+          'student_id', v_student.student_id
+        );
+      END IF;
+
+      UPDATE public.attendance
+      SET time_out_at = NOW()
+      WHERE id = v_existing.id;
+
+      RETURN jsonb_build_object(
+        'success', true,
+        'code', 'TIMED_OUT',
+        'message', 'Time Out successfully recorded!',
+        'student_name', v_student.full_name,
+        'student_id', v_student.student_id
+      );
+    END IF;
+
+    IF FOUND THEN
       RETURN jsonb_build_object(
         'success', false,
         'code', 'ALREADY_RECORDED',
@@ -280,7 +329,7 @@ DROP FUNCTION IF EXISTS public.record_attendance(BIGINT, TEXT) CASCADE;
     RETURN jsonb_build_object(
       'success', true,
       'code', 'RECORDED',
-      'message', 'Attendance successfully recorded!',
+      'message', 'Time In successfully recorded!',
       'student_name', v_student.full_name,
       'student_id', v_student.student_id
     );
@@ -491,7 +540,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.events TO authenticated;
 GRANT SELECT ON public.attendance TO authenticated;
 
 GRANT EXECUTE ON FUNCTION public.is_student_id_available(TEXT) TO anon, authenticated;
-  GRANT EXECUTE ON FUNCTION public.record_attendance(UUID, TEXT) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.record_attendance(UUID, TEXT, TEXT) TO authenticated;
   GRANT EXECUTE ON FUNCTION public.review_officer_request(UUID, TEXT) TO authenticated;
   GRANT EXECUTE ON FUNCTION public.revoke_officer_access(UUID) TO authenticated;
 

@@ -59,10 +59,12 @@ class ScannerService {
         InputImageRotationValue.fromRawValue(camera.sensorOrientation);
     if (rotation == null) return null;
 
-    // Ensure pixel format matches expected platform format (NV21/BGRA8888).
+    // Ensure pixel format is supported on the current platform.
     final format = InputImageFormatValue.fromRawValue(image.format.raw);
+    final isAndroidSupported = format == InputImageFormat.nv21 ||
+        format == InputImageFormat.yuv_420_888;
     if (format == null ||
-        (Platform.isAndroid && format != InputImageFormat.nv21) ||
+        (Platform.isAndroid && !isAndroidSupported) ||
         (Platform.isIOS && format != InputImageFormat.bgra8888)) {
       return null;
     }

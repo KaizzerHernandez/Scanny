@@ -90,7 +90,7 @@ class AttendanceHistoryScreen extends StatelessWidget {
                   subtitle: Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
-                      'Event Date: $eventDateText\nRecorded: ${dateFmt.format(record.recordedAt)} at ${timeFmt.format(record.recordedAt)}',
+                      'Event Date: $eventDateText\nTime In: ${dateFmt.format(record.recordedAt)} at ${timeFmt.format(record.recordedAt)}${record.timeOutAt != null ? '\nTime Out: ${dateFmt.format(record.timeOutAt!)} at ${timeFmt.format(record.timeOutAt!)}' : ''}',
                       style: const TextStyle(fontSize: 13),
                     ),
                   ),

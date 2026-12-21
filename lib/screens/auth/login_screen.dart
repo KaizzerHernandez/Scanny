@@ -83,14 +83,20 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Icon(
-                          Icons.qr_code_scanner_rounded,
-                          size: 56,
-                          color: AppColors.primary,
+                        Center(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(18),
+                            child: Image.asset(
+                              'lib/asset/logo.jpg',
+                              width: 96,
+                              height: 96,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 12),
                         const Text(
-                          'iBITS ORG Attendance',
+                          'Scanny',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 22,

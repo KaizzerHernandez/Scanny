@@ -13,10 +13,11 @@ import '../utils/validators.dart';
 class AttendanceService {
   final SupabaseClient _client = SupabaseConfig.client;
 
-  /// Submits attendance through the server-side `record_attendance` RPC.
+  /// Submits Time In or Time Out through the server-side `record_attendance` RPC.
   Future<AttendanceRecordResult> recordAttendance({
     required String eventId,
     required String studentId,
+    String action = 'time_in',
   }) async {
     final normalizedId = Validators.normalizeStudentId(studentId);
     try {
@@ -26,6 +27,7 @@ class AttendanceService {
         params: {
           'p_event_id': eventId,
           'p_student_id': normalizedId,
+          'p_action': action,
         },
       );
 
@@ -142,24 +144,69 @@ class AttendanceService {
     final dateFmt = DateFormat('yyyy-MM-dd');
     final timeFmt = DateFormat('yyyy-MM-dd HH:mm:ss');
 
-    // Build header metadata rows followed by student attendance rows.
+    // Sort records by Program (BSIT, DIT, then others), Year Level, and Student Name.
+    int programRank(String course) {
+      final upper = course.trim().toUpperCase();
+      if (upper == 'BSIT') return 0;
+      if (upper == 'DIT') return 1;
+      return 2;
+    }
+
+    final sorted = List<AttendanceModel>.from(records)
+      ..sort((a, b) {
+        final cA = (a.course ?? '').trim().toUpperCase();
+        final cB = (b.course ?? '').trim().toUpperCase();
+        final rankCmp = programRank(cA).compareTo(programRank(cB));
+        if (rankCmp != 0) return rankCmp;
+        final courseCmp = cA.compareTo(cB);
+        if (courseCmp != 0) return courseCmp;
+        final yearCmp = (a.yearLevel ?? '').compareTo(b.yearLevel ?? '');
+        if (yearCmp != 0) return yearCmp;
+        return (a.studentName ?? '').compareTo(b.studentName ?? '');
+      });
+
+    // Build header metadata rows followed by grouped Program & Year Level sections.
     final rows = <List<dynamic>>[
       ['Event', event.title],
       ['Date', dateFmt.format(event.eventDate)],
       ['Location', event.location],
-      [],
-      ['Student ID', 'Student Name', 'Course', 'Year Level', 'Status', 'Time Recorded'],
-      ...records.map(
-        (r) => [
-          r.studentId,
-          r.studentName ?? '',
-          r.course ?? '',
-          r.yearLevel ?? '',
-          r.status.toUpperCase(),
-          timeFmt.format(r.recordedAt),
-        ],
-      ),
     ];
+
+    String? currentGroup;
+    for (final r in sorted) {
+      final program = (r.course ?? '').trim().isNotEmpty
+          ? r.course!.trim().toUpperCase()
+          : 'Unassigned';
+      final year = (r.yearLevel ?? '').trim().isNotEmpty
+          ? r.yearLevel!.trim()
+          : 'Unspecified Year';
+      final groupKey = '$program - $year';
+
+      if (groupKey != currentGroup) {
+        currentGroup = groupKey;
+        rows.add([]);
+        rows.add([groupKey]);
+        rows.add([
+          'Student ID',
+          'Student Name',
+          'Course',
+          'Year Level',
+          'Status',
+          'Time In',
+          'Time Out',
+        ]);
+      }
+
+      rows.add([
+        r.studentId,
+        r.studentName ?? '',
+        program,
+        year,
+        r.status.toUpperCase(),
+        timeFmt.format(r.recordedAt),
+        r.timeOutAt != null ? timeFmt.format(r.timeOutAt!) : '',
+      ]);
+    }
 
     // Serialize rows to CSV text and write to a temp file.
     final csvData = const ListToCsvConverter().convert(rows);

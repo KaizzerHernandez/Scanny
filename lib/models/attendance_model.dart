@@ -7,6 +7,7 @@ class AttendanceModel {
   final String recordedBy;
   final String status;
   final DateTime recordedAt;
+  final DateTime? timeOutAt;
 
   // Joined display fields
   final String? eventTitle;
@@ -24,6 +25,7 @@ class AttendanceModel {
     required this.recordedBy,
     required this.status,
     required this.recordedAt,
+    this.timeOutAt,
     this.eventTitle,
     this.eventDate,
     this.eventLocation,
@@ -47,6 +49,9 @@ class AttendanceModel {
       recordedBy: map['recorded_by'] as String,
       status: (map['status'] as String?) ?? 'present',
       recordedAt: DateTime.parse(map['recorded_at'] as String).toLocal(),
+      timeOutAt: map['time_out_at'] != null
+          ? DateTime.parse(map['time_out_at'] as String).toLocal()
+          : null,
       eventTitle: event?['title'] as String?,
       eventDate: event?['event_date'] != null
           ? DateTime.parse(event!['event_date'] as String)

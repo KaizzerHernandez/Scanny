@@ -39,6 +39,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   DateTime _lastAutoTime = DateTime.fromMillisecondsSinceEpoch(0);
   String? _lastAutoId;
   String? _selectedEventId;
+  String _scanAction = 'time_in';
   AttendanceRecordResult? _lastResult;
 
   /// Registers lifecycle observer and initializes the camera on mount.
@@ -225,6 +226,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       final result = await _attendanceService.recordAttendance(
         eventId: event.id,
         studentId: studentIdOverride ?? _studentIdCtrl.text,
+        action: _scanAction,
       );
       if (!mounted) return;
       // Show server response banner and clear input on success.
@@ -363,24 +365,58 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              DropdownButtonFormField<String>(
-                initialValue: _selectedEventId,
-                decoration: const InputDecoration(
-                  labelText: 'Select Event',
-                  border: OutlineInputBorder(),
-                  filled: true,
-                  fillColor: Colors.white,
-                ),
-                items: events.map((e) => DropdownMenuItem(
-                  value: e.id,
-                  child: Text('${e.title}${e.isAttendanceOpen ? ' (Open)' : ' (Closed)'}',
-                      overflow: TextOverflow.ellipsis),
-                )).toList(),
-                onChanged: (v) => setState(() {
-                  _selectedEventId = v;
-                  _lastResult = null;
-                  _lastAutoId = null;
-                }),
+              Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: DropdownButtonFormField<String>(
+                      initialValue: _selectedEventId,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Select Event',
+                        border: OutlineInputBorder(),
+                        filled: true,
+                        fillColor: Colors.white,
+                      ),
+                      items: events.map((e) => DropdownMenuItem(
+                        value: e.id,
+                        child: Text('${e.title}${e.isAttendanceOpen ? ' (Open)' : ' (Closed)'}',
+                            overflow: TextOverflow.ellipsis),
+                      )).toList(),
+                      onChanged: (v) => setState(() {
+                        _selectedEventId = v;
+                        _lastResult = null;
+                        _lastAutoId = null;
+                      }),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 2,
+                    child: DropdownButtonFormField<String>(
+                      initialValue: _scanAction,
+                      decoration: const InputDecoration(
+                        labelText: 'Mode',
+                        border: OutlineInputBorder(),
+                        filled: true,
+                        fillColor: Colors.white,
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: 'time_in', child: Text('Time In')),
+                        DropdownMenuItem(value: 'time_out', child: Text('Time Out')),
+                      ],
+                      onChanged: (v) {
+                        if (v != null) {
+                          setState(() {
+                            _scanAction = v;
+                            _lastResult = null;
+                            _lastAutoId = null;
+                          });
+                        }
+                      },
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
               Container(

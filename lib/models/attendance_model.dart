@@ -1,3 +1,4 @@
+/// Represents a recorded student attendance entry for an event.
 class AttendanceModel {
   final String id;
   final String eventId;
@@ -31,10 +32,13 @@ class AttendanceModel {
     this.yearLevel,
   });
 
+  /// Parses an `attendance` row along with optional joined `events`/`students`.
   factory AttendanceModel.fromMap(Map<String, dynamic> map) {
+    // Extract optional joined maps for event and student display fields.
     final event = map['events'] as Map<String, dynamic>?;
     final student = map['students'] as Map<String, dynamic>?;
 
+    // Build model with local recorded timestamp and joined metadata.
     return AttendanceModel(
       id: map['id'] as String,
       eventId: map['event_id'] as String,
@@ -55,6 +59,7 @@ class AttendanceModel {
   }
 }
 
+/// Structured response returned by the `record_attendance` RPC.
 class AttendanceRecordResult {
   final bool success;
   final String code;
@@ -70,7 +75,9 @@ class AttendanceRecordResult {
     this.studentId,
   });
 
+  /// Parses the JSONB map returned by `record_attendance` into a typed result.
   factory AttendanceRecordResult.fromMap(Map<String, dynamic> map) {
+    // Safely read status flags and optional student details with fallbacks.
     return AttendanceRecordResult(
       success: (map['success'] as bool?) ?? false,
       code: (map['code'] as String?) ?? 'UNKNOWN',

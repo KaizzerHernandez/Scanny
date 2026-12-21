@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../utils/app_colors.dart';
 
+/// Centered error message view with an optional retry button.
 class AppErrorWidget extends StatelessWidget {
   final String message;
   final VoidCallback? onRetry;
@@ -11,8 +12,10 @@ class AppErrorWidget extends StatelessWidget {
     this.onRetry,
   });
 
+  /// Builds the error icon, message text, and optional retry button.
   @override
   Widget build(BuildContext context) {
+    // Center error feedback and optional retry action.
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -33,6 +36,7 @@ class AppErrorWidget extends StatelessWidget {
                 fontSize: 15,
               ),
             ),
+            // Render retry button only if a callback was passed.
             if (onRetry != null) ...[
               const SizedBox(height: 16),
               OutlinedButton.icon(

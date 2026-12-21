@@ -8,6 +8,7 @@ import '../../utils/app_colors.dart';
 import '../../widgets/error_widget.dart';
 import '../../widgets/loading_widget.dart';
 
+/// Displays searchable attendance records per event with CSV export.
 class AttendanceRecordsScreen extends StatefulWidget {
   const AttendanceRecordsScreen({super.key});
 
@@ -25,16 +26,19 @@ class _AttendanceRecordsScreenState extends State<AttendanceRecordsScreen> {
   String _searchQuery = '';
   bool _isExporting = false;
 
+  /// Disposes the search input controller.
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
   }
 
+  /// Generates and shares a CSV export for the currently selected event.
   Future<void> _exportCsv(
     EventModel event,
     List<AttendanceModel> records,
   ) async {
+    // Disable export button while file is generated and shared.
     setState(() => _isExporting = true);
     try {
       await _attendanceService.exportAttendanceCsv(
@@ -51,6 +55,7 @@ class _AttendanceRecordsScreenState extends State<AttendanceRecordsScreen> {
     }
   }
 
+  /// Builds the event picker, search filter, record list, and CSV export bar.
   @override
   Widget build(BuildContext context) {
     final timeFmt = DateFormat('MMM d, yyyy • h:mm a');

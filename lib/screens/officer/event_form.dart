@@ -5,6 +5,7 @@ import '../../services/event_service.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/validators.dart';
 
+/// Form for creating or editing an event and its attendance window.
 class EventFormScreen extends StatefulWidget {
   final EventModel? existingEvent;
 
@@ -28,9 +29,11 @@ class _EventFormScreenState extends State<EventFormScreen> {
   late TimeOfDay _closeTime;
   bool _isSaving = false;
 
+  /// Initializes form fields from `existingEvent` or sensible defaults.
   @override
   void initState() {
     super.initState();
+    // Populate fields when editing; otherwise use today's date and default times.
     final existing = widget.existingEvent;
     if (existing != null) {
       _titleController.text = existing.title;
@@ -51,6 +54,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
     }
   }
 
+  /// Disposes text controllers when the form screen closes.
   @override
   void dispose() {
     _titleController.dispose();
@@ -59,11 +63,15 @@ class _EventFormScreenState extends State<EventFormScreen> {
     super.dispose();
   }
 
+  /// Combines the selected event date and a TimeOfDay into a local DateTime.
   DateTime _combineDateAndTime(DateTime date, TimeOfDay time) {
+    // Merge year/month/day with hour/minute into one DateTime.
     return DateTime(date.year, date.month, date.day, time.hour, time.minute);
   }
 
+  /// Opens a date picker to choose the event date.
   Future<void> _pickDate() async {
+    // Show Material date picker and store selection.
     final picked = await showDatePicker(
       context: context,
       initialDate: _eventDate,
@@ -75,24 +83,30 @@ class _EventFormScreenState extends State<EventFormScreen> {
     }
   }
 
+  /// Opens a time picker and passes the selected time to the caller's setter.
   Future<void> _pickTime(
     TimeOfDay initial,
     ValueChanged<TimeOfDay> onSelected,
   ) async {
+    // Show Material time picker and apply result via callback.
     final picked = await showTimePicker(context: context, initialTime: initial);
     if (picked != null) {
       setState(() => onSelected(picked));
     }
   }
 
+  /// Validates event and attendance window times, then creates or updates the event.
   Future<void> _save() async {
+    // Validate required text fields first.
     if (!_formKey.currentState!.validate()) return;
 
+    // Combine chosen date with each start/end/open/close time.
     final start = _combineDateAndTime(_eventDate, _startTime);
     final end = _combineDateAndTime(_eventDate, _endTime);
     final open = _combineDateAndTime(_eventDate, _openTime);
     final close = _combineDateAndTime(_eventDate, _closeTime);
 
+    // Ensure event end time is not earlier than start time.
     if (end.isBefore(start)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -102,6 +116,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
       return;
     }
 
+    // Ensure attendance closing time is not earlier than opening time.
     if (close.isBefore(open)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -111,6 +126,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
       return;
     }
 
+    // Build EventModel and persist via EventService.
     setState(() => _isSaving = true);
     try {
       final model = EventModel(
@@ -150,6 +166,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
     }
   }
 
+  /// Builds the event details and date/time picker form.
   @override
   Widget build(BuildContext context) {
     final dateFmt = DateFormat('EEE, MMM d, yyyy');

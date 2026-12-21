@@ -7,6 +7,7 @@ import '../../utils/validators.dart';
 import '../admin/manage_officers.dart';
 import '../admin/officer_requests.dart';
 
+/// Profile screen with edit, officer request, mode switch, and admin links.
 class StudentProfileScreen extends StatefulWidget {
   final AppUser user;
   final bool isOfficerMode;
@@ -27,7 +28,9 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
   final _authService = AuthService();
   final _officerService = OfficerService();
 
+  /// Opens a dialog to update the student's name, course, and year level.
   Future<void> _showEditProfileDialog() async {
+    // Pre-fill controllers with the current user's profile values.
     final nameCtrl = TextEditingController(text: widget.user.fullName);
     final courseCtrl = TextEditingController(text: widget.user.course);
     String yearLevel = widget.user.yearLevel.isNotEmpty
@@ -35,6 +38,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
         : '1st Year';
     final formKey = GlobalKey<FormState>();
 
+    // Show modal form dialog and persist changes on Save.
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
@@ -100,11 +104,14 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
     }
   }
 
+  /// Opens a dialog for a student to apply for officer permissions.
   Future<void> _showOfficerRequestDialog() async {
+    // Prepare form controllers for requested position and reason.
     final positionCtrl = TextEditingController();
     final reasonCtrl = TextEditingController();
     final formKey = GlobalKey<FormState>();
 
+    // Show modal dialog and submit the pending request to Supabase.
     final submitted = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -163,10 +170,12 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
     }
   }
 
+  /// Builds the profile card, mode switch, admin links, officer request card, and logout.
   @override
   Widget build(BuildContext context) {
     final user = widget.user;
 
+    // Render profile details and role-specific action sections.
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -384,8 +393,10 @@ class _InfoRow extends StatelessWidget {
 
   const _InfoRow({required this.label, required this.value});
 
+  /// Builds a label-value row for profile details.
   @override
   Widget build(BuildContext context) {
+    // Display fixed-width label beside expanded value text.
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(

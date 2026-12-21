@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../models/event_model.dart';
 import '../utils/app_colors.dart';
 
+/// Reusable card displaying event summary and attendance window status.
 class EventCard extends StatelessWidget {
   final EventModel event;
   final VoidCallback? onTap;
@@ -15,18 +16,22 @@ class EventCard extends StatelessWidget {
     this.trailing,
   });
 
+  /// Builds an event summary card with status badge and schedule info.
   @override
   Widget build(BuildContext context) {
+    // Format event date/time and determine attendance window badge.
     final dateFmt = DateFormat('MMM d, yyyy');
     final timeFmt = DateFormat('h:mm a');
     final windowStatus = event.attendanceWindowStatus;
 
+    // Pick badge label and color from the attendance window state.
     final (badgeLabel, badgeColor) = switch (windowStatus) {
       AttendanceWindowStatus.open => ('Attendance Open', AppColors.success),
       AttendanceWindowStatus.notYetOpen => ('Upcoming', AppColors.info),
       AttendanceWindowStatus.closed => ('Closed', AppColors.textSecondary),
     };
 
+    // Render clickable card with title, badge, schedule, and location.
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       elevation: 0,

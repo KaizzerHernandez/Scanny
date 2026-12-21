@@ -9,15 +9,18 @@ import '../models/event_model.dart';
 import '../supabase_config.dart';
 import '../utils/validators.dart';
 
+/// Records attendance via RPC, streams records, and exports CSV files.
 class AttendanceService {
   final SupabaseClient _client = SupabaseConfig.client;
 
+  /// Submits attendance through the server-side `record_attendance` RPC.
   Future<AttendanceRecordResult> recordAttendance({
     required String eventId,
     required String studentId,
   }) async {
     final normalizedId = Validators.normalizeStudentId(studentId);
     try {
+      // Server validates officer role, open window, student existence, and duplicates.
       final response = await _client.rpc(
         'record_attendance',
         params: {
@@ -57,6 +60,7 @@ class AttendanceService {
     }
   }
 
+  /// Fetches personal attendance history for a student, joined with event details.
   Future<List<AttendanceModel>> fetchStudentAttendance(String profileId) async {
     final rows = await _client
         .from('attendance')
@@ -69,6 +73,7 @@ class AttendanceService {
         .toList();
   }
 
+  /// Streams a student's attendance history (REST initial load + Realtime updates).
   Stream<List<AttendanceModel>> watchStudentAttendance(String profileId) async* {
     yield await fetchStudentAttendance(profileId);
     try {
@@ -81,6 +86,7 @@ class AttendanceService {
     } catch (_) {}
   }
 
+  /// Fetches all attendance rows for an event and merges student names/courses.
   Future<List<AttendanceModel>> fetchEventAttendance(String eventId) async {
     final rows = await _client
         .from('attendance')
@@ -91,6 +97,7 @@ class AttendanceService {
     final records = (rows as List).cast<Map<String, dynamic>>();
     if (records.isEmpty) return [];
 
+    // Fetch matching `students` rows separately since `attendance` FKs `profiles`.
     final profileIds = records
         .map((r) => r['student_profile_id'] as String)
         .toSet()
@@ -113,6 +120,7 @@ class AttendanceService {
     }).toList();
   }
 
+  /// Streams attendance records for an event (REST initial load + Realtime updates).
   Stream<List<AttendanceModel>> watchEventAttendance(String eventId) async* {
     yield await fetchEventAttendance(eventId);
     try {
@@ -125,13 +133,16 @@ class AttendanceService {
     } catch (_) {}
   }
 
+  /// Builds a CSV file of an event's attendance and opens the OS share sheet.
   Future<String> exportAttendanceCsv({
     required EventModel event,
     required List<AttendanceModel> records,
   }) async {
+    // Prepare date/time formatters for CSV cells.
     final dateFmt = DateFormat('yyyy-MM-dd');
     final timeFmt = DateFormat('yyyy-MM-dd HH:mm:ss');
 
+    // Build header metadata rows followed by student attendance rows.
     final rows = <List<dynamic>>[
       ['Event', event.title],
       ['Date', dateFmt.format(event.eventDate)],
@@ -150,6 +161,7 @@ class AttendanceService {
       ),
     ];
 
+    // Serialize rows to CSV text and write to a temp file.
     final csvData = const ListToCsvConverter().convert(rows);
     final dir = await getTemporaryDirectory();
     final safeTitle = event.title
@@ -160,6 +172,7 @@ class AttendanceService {
     final file = File('${dir.path}/$fileName');
     await file.writeAsString(csvData);
 
+    // Open the native share dialog so the officer can save or send the CSV.
     await Share.shareXFiles(
       [XFile(file.path)],
       subject: '${event.title} - Attendance Records',

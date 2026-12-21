@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+/// Shared color palette used across the app.
 class AppColors {
   static const Color primary = Color(0xFF1A3A6B);
   static const Color primaryLight = Color(0xFF2D5AA0);

@@ -9,6 +9,7 @@ import '../admin/manage_officers.dart';
 import '../admin/officer_requests.dart';
 import 'event_form.dart';
 
+/// Officer/Admin home screen with scan shortcut and open events list.
 class OfficerHomeScreen extends StatelessWidget {
   final AppUser user;
   final VoidCallback onGoToScan;
@@ -21,10 +22,13 @@ class OfficerHomeScreen extends StatelessWidget {
     required this.onGoToEvents,
   });
 
+  /// Builds the officer overview, quick shortcuts, admin controls, and open events.
   @override
   Widget build(BuildContext context) {
+    // Initialize EventService to stream currently open events.
     final eventService = EventService();
 
+    // Render officer banner, optional admin card, and open events list.
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(

@@ -10,6 +10,7 @@ import '../screens/student/student_home.dart';
 import '../screens/student/student_profile.dart';
 import '../utils/app_colors.dart';
 
+/// Bottom navigation shell with Student Mode and Officer Mode switching.
 class AppNavigation extends StatefulWidget {
   final AppUser user;
 
@@ -23,22 +24,28 @@ class _AppNavigationState extends State<AppNavigation> {
   int _selectedIndex = 0;
   late bool _isOfficerMode;
 
+  /// Initializes the starting mode (Officer Mode for officers/admin, Student otherwise).
   @override
   void initState() {
     super.initState();
+    // Default officers and admin to Officer Mode on login.
     _isOfficerMode = widget.user.role.hasOfficerPrivileges;
   }
 
+  /// Drops back to Student Mode if officer privileges are revoked at runtime.
   @override
   void didUpdateWidget(covariant AppNavigation oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // Force back to Student Mode if officer privileges were revoked.
     if (!widget.user.role.hasOfficerPrivileges && _isOfficerMode) {
       _isOfficerMode = false;
       _selectedIndex = 0;
     }
   }
 
+  /// Switches between Student Mode and Officer Mode and resets to the first tab.
   void _toggleMode() {
+    // Guard against non-officers toggling mode.
     if (!widget.user.role.hasOfficerPrivileges) return;
     setState(() {
       _isOfficerMode = !_isOfficerMode;
@@ -46,11 +53,14 @@ class _AppNavigationState extends State<AppNavigation> {
     });
   }
 
+  /// Builds the 5-tab Officer/Admin shell or 4-tab Student shell.
   @override
   Widget build(BuildContext context) {
+    // Confirm both toggle state and current role allow Officer Mode.
     final activeOfficerMode =
         _isOfficerMode && widget.user.role.hasOfficerPrivileges;
 
+    // Officer & Admin 5-tab navigation (Home, Events, Scan, Records, Profile).
     if (activeOfficerMode) {
       final officerScreens = [
         OfficerHomeScreen(

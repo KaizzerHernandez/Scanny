@@ -1,9 +1,12 @@
+/// Role assigned to an account in `profiles.role`.
 enum UserRole {
   student,
   officer,
   admin;
 
+  /// Parses a role string from Supabase, defaulting to `student`.
   static UserRole fromString(String value) {
+    // Match case-insensitively against known roles.
     switch (value.toLowerCase()) {
       case 'admin':
         return UserRole.admin;
@@ -14,6 +17,7 @@ enum UserRole {
     }
   }
 
+  /// Returns the human-readable label for this role.
   String get label {
     switch (this) {
       case UserRole.admin:
@@ -25,10 +29,12 @@ enum UserRole {
     }
   }
 
+  /// Returns `true` if the user can access Officer Mode screens.
   bool get hasOfficerPrivileges =>
       this == UserRole.officer || this == UserRole.admin;
 }
 
+/// Combined profile and student record for the signed-in user.
 class AppUser {
   final String id;
   final String email;
@@ -48,10 +54,12 @@ class AppUser {
     required this.yearLevel,
   });
 
+  /// Combines `profiles` and `students` rows into one user model.
   factory AppUser.fromMaps({
     required Map<String, dynamic> profile,
     required Map<String, dynamic>? student,
   }) {
+    // Map profile fields first, then safely read optional student fields.
     return AppUser(
       id: profile['id'] as String,
       email: (profile['email'] as String?) ?? '',
@@ -64,6 +72,7 @@ class AppUser {
   }
 }
 
+/// Represents a student's application for officer access.
 class OfficerRequest {
   final String id;
   final String studentProfileId;
@@ -91,10 +100,13 @@ class OfficerRequest {
     this.yearLevel,
   });
 
+  /// Builds an [OfficerRequest] from a Supabase row and optional joined maps.
   factory OfficerRequest.fromMap(Map<String, dynamic> map) {
+    // Extract optional nested `profiles` and `students` maps if merged.
     final profile = map['profiles'] as Map<String, dynamic>?;
     final student = map['students'] as Map<String, dynamic>?;
 
+    // Parse timestamps to local time and populate applicant metadata.
     return OfficerRequest(
       id: map['id'] as String,
       studentProfileId: map['student_profile_id'] as String,

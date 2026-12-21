@@ -7,14 +7,17 @@ import '../../widgets/event_card.dart';
 import '../../widgets/loading_widget.dart';
 import 'event_form.dart';
 
+/// Officer screen to list, create, edit, and delete events.
 class ManageEventsScreen extends StatelessWidget {
   const ManageEventsScreen({super.key});
 
+  /// Prompts for confirmation before deleting an event and its attendance rows.
   Future<void> _confirmDelete(
     BuildContext context,
     EventService service,
     EventModel event,
   ) async {
+    // Show confirmation dialog before permanent deletion.
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -34,15 +37,19 @@ class ManageEventsScreen extends StatelessWidget {
       ),
     );
 
+    // Delete event from Supabase only if confirmed.
     if (confirmed == true) {
       await service.deleteEvent(event.id);
     }
   }
 
+  /// Builds the realtime list of events with create, edit, and delete controls.
   @override
   Widget build(BuildContext context) {
+    // Initialize EventService for streaming and deletion.
     final eventService = EventService();
 
+    // Render event list with FAB to open EventFormScreen.
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(

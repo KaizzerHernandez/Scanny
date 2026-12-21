@@ -3,6 +3,7 @@ import '../../services/auth_service.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/validators.dart';
 
+/// Student registration form validating `YYYY-NNNNN-LQ-D` Student IDs.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -32,6 +33,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     '4th Year',
   ];
 
+  /// Disposes all registration text controllers.
   @override
   void dispose() {
     _studentIdController.dispose();
@@ -43,14 +45,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
+  /// Validates Student ID format/fields and registers a new student account.
   Future<void> _submit() async {
+    // Stop if any form validator fails.
     if (!_formKey.currentState!.validate()) return;
 
+    // Show loading state and clear prior error banner.
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
+    // Call AuthService.register and show confirmation or error feedback.
     try {
       final response = await _authService.register(
         studentId: _studentIdController.text,
@@ -62,6 +68,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       );
 
       if (!mounted) return;
+      // Inform user whether email confirmation is required before login.
       if (response.session == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -88,6 +95,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
+  /// Builds the scrollable student registration form.
   @override
   Widget build(BuildContext context) {
     return Scaffold(

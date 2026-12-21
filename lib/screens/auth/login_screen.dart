@@ -4,6 +4,7 @@ import '../../utils/app_colors.dart';
 import '../../utils/validators.dart';
 import 'register_screen.dart';
 
+/// Email/password login screen with link to student registration.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -21,6 +22,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
   String? _errorMessage;
 
+  /// Disposes email and password text controllers.
   @override
   void dispose() {
     _emailController.dispose();
@@ -28,14 +30,18 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  /// Validates form inputs and signs in through AuthService.
   Future<void> _submit() async {
+    // Abort if email or password validation fails.
     if (!_formKey.currentState!.validate()) return;
 
+    // Show loading spinner and clear any previous error banner.
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
+    // Attempt Supabase sign-in and display error message if it fails.
     try {
       await _authService.login(
         email: _emailController.text,
@@ -53,6 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  /// Builds the centered login card with email, password, and register link.
   @override
   Widget build(BuildContext context) {
     return Scaffold(

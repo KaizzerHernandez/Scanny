@@ -2,6 +2,7 @@ enum EventTimeStatus { upcoming, ongoing, past }
 
 enum AttendanceWindowStatus { notYetOpen, open, closed }
 
+/// Represents an iBITS ORG event and its attendance window.
 class EventModel {
   final String id;
   final String title;
@@ -27,7 +28,9 @@ class EventModel {
     this.createdBy,
   });
 
+  /// Parses a Supabase `events` row and converts timestamps to local time.
   factory EventModel.fromMap(Map<String, dynamic> map) {
+    // Parse date and convert UTC timestamps to device local time.
     return EventModel(
       id: map['id'] as String,
       title: (map['title'] as String?) ?? '',
@@ -44,9 +47,12 @@ class EventModel {
     );
   }
 
+  /// Serializes this event into a UTC-normalized map for insert/update.
   Map<String, dynamic> toInsertMap({String? createdBy}) {
+    // Format date as `YYYY-MM-DD` for Postgres DATE column.
     final dateStr =
         '${eventDate.year.toString().padLeft(4, '0')}-${eventDate.month.toString().padLeft(2, '0')}-${eventDate.day.toString().padLeft(2, '0')}';
+    // Convert all DateTime values to UTC ISO-8601 strings.
     return {
       'title': title.trim(),
       'location': location.trim(),
@@ -60,18 +66,24 @@ class EventModel {
     };
   }
 
+  /// Classifies the event as upcoming, ongoing, or past.
   EventTimeStatus get timeStatus {
     final now = DateTime.now();
+    // Keep the event in "ongoing" while its attendance window is still open.
     if (isAttendanceOpen) return EventTimeStatus.ongoing;
+    // Mark as past only after both event end and attendance close have passed.
     if (now.isAfter(endTime) && now.isAfter(attendanceCloseTime)) {
       return EventTimeStatus.past;
     }
+    // Otherwise check whether the event has started yet.
     if (now.isBefore(startTime)) return EventTimeStatus.upcoming;
     return EventTimeStatus.ongoing;
   }
 
+  /// Evaluates whether attendance is not yet open, open, or closed.
   AttendanceWindowStatus get attendanceWindowStatus {
     final now = DateTime.now();
+    // Compare current time against attendance open/close boundaries.
     if (now.isBefore(attendanceOpenTime)) {
       return AttendanceWindowStatus.notYetOpen;
     }
@@ -81,6 +93,7 @@ class EventModel {
     return AttendanceWindowStatus.open;
   }
 
+  /// Returns `true` when the attendance window is currently open.
   bool get isAttendanceOpen =>
       attendanceWindowStatus == AttendanceWindowStatus.open;
 }

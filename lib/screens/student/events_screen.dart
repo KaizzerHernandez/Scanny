@@ -7,10 +7,13 @@ import '../../widgets/error_widget.dart';
 import '../../widgets/event_card.dart';
 import '../../widgets/loading_widget.dart';
 
+/// Opens a bottom sheet showing full event details and attendance window.
 void showEventDetailsSheet(BuildContext context, EventModel event) {
+  // Format event date and time ranges for display.
   final dateFmt = DateFormat('EEEE, MMM d, yyyy');
   final timeFmt = DateFormat('h:mm a');
 
+  // Show modal bottom sheet with schedule, location, and description.
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -90,8 +93,10 @@ class _DetailRow extends StatelessWidget {
 
   const _DetailRow({required this.icon, required this.text});
 
+  /// Builds a single icon-and-text detail row inside the event sheet.
   @override
   Widget build(BuildContext context) {
+    // Lay out icon beside wrapping detail text.
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
@@ -110,13 +115,16 @@ class _DetailRow extends StatelessWidget {
   }
 }
 
+/// Tabbed events view splitting events into Upcoming, Ongoing, and Past.
 class EventsScreen extends StatelessWidget {
   const EventsScreen({super.key});
 
+  /// Builds the 3-tab Upcoming, Ongoing, and Past events view.
   @override
   Widget build(BuildContext context) {
     final eventService = EventService();
 
+    // Group streamed events into Upcoming, Ongoing, and Past tabs.
     return DefaultTabController(
       length: 3,
       child: Scaffold(
@@ -180,8 +188,10 @@ class _EventList extends StatelessWidget {
 
   const _EventList({required this.events, required this.emptyText});
 
+  /// Builds a scrollable list of event cards or an empty-state label.
   @override
   Widget build(BuildContext context) {
+    // Show centered empty text if this tab has no events.
     if (events.isEmpty) {
       return Center(
         child: Text(

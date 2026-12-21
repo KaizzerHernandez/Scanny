@@ -7,17 +7,21 @@ import '../../utils/app_colors.dart';
 import '../../widgets/error_widget.dart';
 import '../../widgets/loading_widget.dart';
 
+/// Displays the signed-in student's personal attendance records.
 class AttendanceHistoryScreen extends StatelessWidget {
   final AppUser user;
 
   const AttendanceHistoryScreen({super.key, required this.user});
 
+  /// Builds the student's realtime attendance history list.
   @override
   Widget build(BuildContext context) {
+    // Initialize service and date/time formatters.
     final attendanceService = AttendanceService();
     final dateFmt = DateFormat('MMM d, yyyy');
     final timeFmt = DateFormat('h:mm a');
 
+    // Stream student's attendance records and render list cards.
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(

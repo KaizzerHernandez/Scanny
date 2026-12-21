@@ -5,6 +5,7 @@ import '../../utils/app_colors.dart';
 import '../../widgets/error_widget.dart';
 import '../../widgets/loading_widget.dart';
 
+/// Admin-only screen to view active officers and revoke officer access.
 class ManageOfficersScreen extends StatefulWidget {
   const ManageOfficersScreen({super.key});
 
@@ -15,7 +16,9 @@ class ManageOfficersScreen extends StatefulWidget {
 class _ManageOfficersScreenState extends State<ManageOfficersScreen> {
   final _officerService = OfficerService();
 
+  /// Confirms and revokes an officer's access via RPC, reverting them to student.
   Future<void> _confirmRevoke(AppUser officer) async {
+    // Ask admin to confirm revoking this officer's permissions.
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -37,6 +40,7 @@ class _ManageOfficersScreenState extends State<ManageOfficersScreen> {
       ),
     );
 
+    // Call RPC to downgrade role if confirmed.
     if (confirmed == true) {
       await _officerService.revokeOfficerAccess(officer.id);
       if (mounted) {
@@ -47,6 +51,7 @@ class _ManageOfficersScreenState extends State<ManageOfficersScreen> {
     }
   }
 
+  /// Builds the realtime list of active officers with a Revoke action.
   @override
   Widget build(BuildContext context) {
     return Scaffold(

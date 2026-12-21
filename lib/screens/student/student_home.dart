@@ -11,16 +11,20 @@ import '../../widgets/event_card.dart';
 import '../../widgets/loading_widget.dart';
 import 'events_screen.dart';
 
+/// Student home dashboard showing upcoming events and recent attendance.
 class StudentHomeScreen extends StatelessWidget {
   final AppUser user;
 
   const StudentHomeScreen({super.key, required this.user});
 
+  /// Builds the student welcome banner, upcoming events, and recent attendance.
   @override
   Widget build(BuildContext context) {
+    // Initialize event and attendance services for live streams.
     final eventService = EventService();
     final attendanceService = AttendanceService();
 
+    // Render scrollable dashboard with pull-to-refresh.
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(

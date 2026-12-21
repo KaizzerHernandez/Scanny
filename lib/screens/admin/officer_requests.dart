@@ -6,6 +6,7 @@ import '../../utils/app_colors.dart';
 import '../../widgets/error_widget.dart';
 import '../../widgets/loading_widget.dart';
 
+/// Admin-only screen to approve or reject student officer requests.
 class OfficerRequestsScreen extends StatefulWidget {
   const OfficerRequestsScreen({super.key});
 
@@ -17,9 +18,12 @@ class _OfficerRequestsScreenState extends State<OfficerRequestsScreen> {
   final _officerService = OfficerService();
   String? _processingId;
 
+  /// Sends the admin's approve/reject decision to Supabase and shows feedback.
   Future<void> _review(OfficerRequest req, String decision) async {
+    // Mark this request as processing to disable its buttons.
     setState(() => _processingId = req.id);
     try {
+      // Call admin RPC to update request status and promote user if approved.
       await _officerService.reviewRequest(
         requestId: req.id,
         decision: decision,
@@ -42,6 +46,7 @@ class _OfficerRequestsScreenState extends State<OfficerRequestsScreen> {
     }
   }
 
+  /// Builds the realtime list of student officer access requests.
   @override
   Widget build(BuildContext context) {
     final fmt = DateFormat('MMM d, yyyy • h:mm a');
